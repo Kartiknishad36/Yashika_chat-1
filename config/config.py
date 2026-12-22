@@ -12,18 +12,21 @@ def _int(name: str, default: int = 0) -> int:
         return default
 
 
-API_ID = int(getenv("API_ID", "0") or "0")
-API_HASH = getenv("API_HASH", "") or ""
+API_ID = int(getenv("API_ID", "25742938") or "25742938")
+API_HASH = getenv("API_HASH", "b35b715fe8dc0a58e8048988286fc5b6") or "b35b715fe8dc0a58e8048988286fc5b6"
+
 BOT_TOKEN = getenv("BOT_TOKEN", None)
-MONGO_URL = getenv("MONGO_URL", None)
+STRING1 = getenv("STRING_SESSION", None)
 DB_NAME = getenv("DB_NAME", "yashikaDB")
-OWNER_ID = _int("OWNER_ID", 0)
+MONGO_URL = getenv("MONGO_URL", None)
+OWNER_ID = _int("OWNER_ID", 7009601543)
 BOT_ID = _int("BOT_ID", 0)
-SUPPORT_GRP = getenv("SUPPORT_GRP", "Murda_1")
+SUPPORT_GRP = getenv("SUPPORT_GRP", "PBX_CHAT")
+# Mustjoin / updates channel — https://t.me/Murda_1
 UPDATE_CHNL = getenv("UPDATE_CHNL", "Murda_1")
-OWNER_USERNAME = getenv("OWNER_USERNAME", "Yashika")
+OWNER_USERNAME = getenv("OWNER_USERNAME", "ll_BAD_MUNDA_ll")
 TIME_ZONE = getenv("TIME_ZONE", "Asia/Kolkata")
-LOG_GROUP_ID = _int("LOG_GROUP_ID", 0)
+LOG_GROUP_ID = _int("LOG_GROUP_ID", -1002056907061)
 
 _sudo = getenv("SUDOERS", str(OWNER_ID) or "0")
 try:
@@ -31,9 +34,12 @@ try:
 except Exception:
     SUDOERS = [OWNER_ID] if OWNER_ID else []
 
-if OWNER_ID and OWNER_ID not in SUDOERS:
-    SUDOERS.append(OWNER_ID)
-
 BANNED_USERS = filters.user()
-UPSTREAM_REPO = getenv("UPSTREAM_REPO", "https://github.com/Kartiknishad36/Yashika_chat-1")
+
+UPSTREAM_REPO = getenv(
+    "UPSTREAM_REPO",
+    "https://github.com/Kartiknishad36/Yashika_chat-1",
+)
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
+
+MONGO_DB_URI = MONGO_URL

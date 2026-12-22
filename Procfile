@@ -1,1 +1,1 @@
-web: python -m yashika
+worker: python -m yashika

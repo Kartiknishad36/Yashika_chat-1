@@ -1,24 +1,27 @@
 # 🌸 Yashika Chat Bot
 
-**Advanced Telegram AI Chatbot** — pure **Pyrogram**, Railway / Render / Docker ready.
+Full Shizu-style feature set — same folders, same modules, Yashika branding.
 
-## Features
-- Auto chat (DM + Groups) with learn mode
-- Multi language (`/lang`)
-- Group admin tools (ban / mute / purge / pin)
-- Owner broadcast
-- Fun: couple, joke, quote, shayari
-- AFK system
-- Stats / ping / id / info
-- Force-subscribe (soft — never crashes bot)
+## Structure
+```
+yashika/
+  modules/   # Start Ban chatbot Clone Couples Emoji ...
+  database/
+  plugin/    # clone plugins
+  user/      # id-chatbot
+  userbot/
+config/
+BadAPI/
+```
 
-## Env vars
-`API_ID` `API_HASH` `BOT_TOKEN` `OWNER_ID` `MONGO_URL`  
-Optional: `DB_NAME` `UPDATE_CHNL` `SUPPORT_GRP` `OWNER_USERNAME` `SUDOERS` `LOG_GROUP_ID`
+## Env
+API_ID API_HASH BOT_TOKEN OWNER_ID MONGO_URL  
+UPDATE_CHNL=Murda_1
 
-## Deploy
-Railway: connect repo → set env → deploy  
-Docker: `docker build -t yashika . && docker run --env-file .env -p 8000:8000 yashika`  
-Local: `pip install -r requirements.txt && python -m yashika`
+## Run
+```bash
+pip install -r requirements.txt
+python -m yashika
+```
 
-Default channel: https://t.me/Murda_1
+https://github.com/Kartiknishad36/Yashika_chat-1
