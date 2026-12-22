@@ -3,8 +3,9 @@ START_TXT = """**🌸 Hey {mention}**
 I'm **Yashika** — advanced AI chatbot.
 
 ✦ Auto chat in groups & DM
-✦ Multi language support
-✦ Admin tools & fun commands
+✦ AI: ChatGPT / Gemini / Bard
+✦ Admin tools, tagall, warns
+✦ Fun, AFK, games
 
 **Users:** `{users}` | **Chats:** `{chats}`
 **Uptime:** `{uptime}`
@@ -14,24 +15,26 @@ Tap buttons below 👇"""
 HELP_TXT = """**📖 Yashika Help Menu**
 
 **🤖 Chat**
-/chatbot — on/off auto reply
-/lang — set language
-/status — chatbot status
+/chatbot /lang /status
+/chatgpt /gemini /bard /ai
 
 **🛠 Tools**
-/ping /id /stats
-/info — user info
+/ping /id /info /stats /repo
+/telegraph /genlink /bgremove
 
-**👮 Admin** (group admins)
+**👮 Admin**
 /ban /unban /mute /unmute
-/purge /pin /unpin
+/warn /promote /demote
+/purge /pin /tagall /zombies
 
 **🎮 Fun**
-/couple /quote /joke
+/couple /joke /quote /shayari
+/emoji /truth /dare /afk
 
-Normal message bhejo → auto reply (chatbot ON)"""
+Normal message → auto reply (chatbot ON)"""
 
-CHAT_HELP = """**🤖 Chatbot**
+CHAT_HELP = """**🤖 Chatbot + AI**
 /chatbot — enable/disable
-/lang — language
-Bot group me normal msg pe reply karega jab ON ho."""
+/chatgpt /ai /ask — ChatGPT
+/gemini /bard — AI models
+/lang — language"""
