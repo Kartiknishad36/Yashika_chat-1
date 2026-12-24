@@ -1,8 +1,7 @@
-from config import OWNER_ID
-
-def is_owner(func):
-    async def wrapper(client, message):
-        if message.from_user and message.from_user.id == int(OWNER_ID):
-            return await func(client, message)
-        await message.reply_text("Owner only.")
-    return wrapper
+"""Clone owner helpers for plugin clones."""
+from yashika.user.helpers.cowner import (  # noqa: F401
+    get_clone_owner,
+    is_owner,
+    remove_clone_owner,
+    set_clone_owner,
+)
