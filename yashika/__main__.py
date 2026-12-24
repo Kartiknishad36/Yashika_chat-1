@@ -28,6 +28,23 @@ async def boot():
 
     await yashika.start()
 
+    # Id-chatbot / userbot (STRING_SESSION)
+    try:
+        from yashika.userbot.userbot import Userbot
+        userbot = Userbot()
+        await userbot.start()
+        if config.STRING1 and getattr(userbot, "one", None):
+            try:
+                if config.OWNER_ID:
+                    await yashika.send_message(
+                        int(config.OWNER_ID),
+                        "**Id-chatbot also started** 💕",
+                    )
+            except Exception:
+                pass
+    except Exception as e:
+        LOGGER.error(f"userbot start: {e}")
+
     try:
         if config.OWNER_ID:
             await yashika.send_message(
