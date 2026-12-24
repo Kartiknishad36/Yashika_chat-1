@@ -3,26 +3,40 @@ from datetime import datetime, timedelta
 
 from deep_translator import GoogleTranslator
 from pyrogram import Client, filters
+from pyrogram.enums import ChatType
 from pyrogram.errors import MessageEmpty
-from pyrogram.types import Message
+from pyrogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
 from yashika import LOGGER, db, yashika
 from yashika.database.chats import add_served_chat
 from yashika.database.users import add_served_user
 
 try:
-    from yashika.plugin.helpers import chatai
+    from yashika.modules.helpers.storage import chatai
 except Exception:
     try:
-        from yashika.modules.helpers import chatai
+        from yashika.plugin.helpers.storage import chatai
     except Exception:
         chatai = None
+
+try:
+    from yashika.modules.helpers.language import languages
+except Exception:
+    languages = {"english": "en", "hindi": "hi"}
 
 if db is not None:
     try:
         lang_db = db.ChatLangDb.LangCollection
     except Exception:
-        lang_db = None
+        try:
+            lang_db = db.chat_lang
+        except Exception:
+            lang_db = None
     try:
         status_db = db.chatbot_status_db.status
     except Exception:
@@ -41,29 +55,36 @@ replies_cache = []
 blocklist = {}
 message_counts = {}
 
-FALLBACK_REPLIES = [
+FALLBACK = [
     "Haan bolo? 😊",
-    "Main sun raha hu...",
+    "Main sun rahi hu...",
     "Kya haal hai?",
     "Hmm, samajh gaya. Aur batao?",
     "Bolo na 💬",
     "Ji?",
-    "Haan haan, suno...",
-    "Achha!",
     "Sahi kaha",
     "Aur?",
 ]
+
+CHATBOT_KB = InlineKeyboardMarkup(
+    [
+        [
+            InlineKeyboardButton("Enable ✅", callback_data="enable_chatbot"),
+            InlineKeyboardButton("Disable ❌", callback_data="disable_chatbot"),
+        ]
+    ]
+)
 
 
 async def load_replies_cache():
     global replies_cache
     if chatai is None:
         replies_cache = []
-        LOGGER.warning("chatai DB not available — using fallback replies")
+        LOGGER.warning("chatai DB not available — fallback replies only")
         return
     try:
         replies_cache = await chatai.find().to_list(length=None)
-        LOGGER.info(f"Chatbot cache loaded: {len(replies_cache or [])} replies")
+        LOGGER.info(f"Chatbot cache: {len(replies_cache or [])} replies")
     except Exception as e:
         LOGGER.error(f"load_replies_cache: {e}")
         replies_cache = []
@@ -74,7 +95,11 @@ async def save_reply(original_message: Message, reply_message: Message):
     if chatai is None or not original_message or not original_message.text:
         return
     try:
-        reply_data = {"word": original_message.text, "text": None, "check": "none"}
+        reply_data = {
+            "word": original_message.text,
+            "text": None,
+            "check": "none",
+        }
         if reply_message.sticker:
             reply_data["text"] = reply_message.sticker.file_id
             reply_data["check"] = "sticker"
@@ -98,42 +123,54 @@ async def save_reply(original_message: Message, reply_message: Message):
             reply_data["check"] = "none"
         else:
             return
-        await chatai.insert_one(reply_data)
-        replies_cache.append(reply_data)
+
+        is_chat = await chatai.find_one(reply_data)
+        if not is_chat:
+            await chatai.insert_one(reply_data)
+            replies_cache.append(reply_data)
     except Exception as e:
         LOGGER.error(f"save_reply: {e}")
 
 
 async def get_reply(word: str):
+    global replies_cache
     if not word:
         return None
-    word_lower = word.lower()
-    candidates = [r for r in (replies_cache or []) if r.get("word") and word_lower in r["word"].lower()]
-    if not candidates and replies_cache:
-        candidates = replies_cache
-    if candidates:
-        return random.choice(candidates)
-    return None
+    if not replies_cache:
+        await load_replies_cache()
+    relevant = [r for r in replies_cache if r.get("word") == word]
+    if not relevant:
+        # soft match
+        wl = word.lower()
+        relevant = [
+            r for r in replies_cache
+            if r.get("word") and wl in str(r["word"]).lower()
+        ]
+    if not relevant:
+        relevant = replies_cache
+    return random.choice(relevant) if relevant else None
 
 
 async def get_chat_language(chat_id):
     if lang_db is None:
-        return "en"
+        return None
     try:
-        doc = await lang_db.find_one({"chat_id": chat_id})
-        return (doc or {}).get("language", "en")
+        chat_lang = await lang_db.find_one({"chat_id": chat_id})
+        if chat_lang and "language" in chat_lang:
+            return chat_lang["language"]
     except Exception:
-        return "en"
+        pass
+    return None
 
 
-async def is_chatbot_enabled(chat_id) -> bool:
+async def is_enabled(chat_id) -> bool:
     if status_db is None:
         return True
     try:
         doc = await status_db.find_one({"chat_id": chat_id})
         if not doc:
             return True
-        return doc.get("status", "enabled") == "enabled"
+        return doc.get("status", "enabled") != "disabled"
     except Exception:
         return True
 
@@ -141,34 +178,61 @@ async def is_chatbot_enabled(chat_id) -> bool:
 @yashika.on_message(filters.command(["chatbot", "chat"]))
 async def chatbot_toggle(client: Client, message: Message):
     chat_id = message.chat.id
-    if status_db is None:
-        return await message.reply_text("MongoDB not connected — chatbot always ON with fallback.")
-    args = message.text.split(None, 1)
-    if len(args) < 2:
-        on = await is_chatbot_enabled(chat_id)
+    if len(message.command) < 2:
+        on = await is_enabled(chat_id)
         return await message.reply_text(
-            f"Chatbot is **{'ON ✅' if on else 'OFF ❌'}**\nUse `/chatbot on` or `/chatbot off`"
+            f"**Chatbot:** {'ON ✅' if on else 'OFF ❌'}\n"
+            f"Use: `/chatbot on` | `/chatbot off`",
+            reply_markup=CHATBOT_KB,
         )
-    arg = args[1].lower().strip()
+    arg = message.command[1].lower()
+    if status_db is None:
+        return await message.reply_text("MongoDB not set — chatbot always ON (fallback).")
     if arg in ("on", "enable", "yes", "true"):
-        await status_db.update_one({"chat_id": chat_id}, {"$set": {"status": "enabled"}}, upsert=True)
+        await status_db.update_one(
+            {"chat_id": chat_id}, {"$set": {"status": "enabled"}}, upsert=True
+        )
         await message.reply_text("**Chatbot enabled** ✅")
     elif arg in ("off", "disable", "no", "false"):
-        await status_db.update_one({"chat_id": chat_id}, {"$set": {"status": "disabled"}}, upsert=True)
+        await status_db.update_one(
+            {"chat_id": chat_id}, {"$set": {"status": "disabled"}}, upsert=True
+        )
         await message.reply_text("**Chatbot disabled** ❌")
     else:
-        await message.reply_text("Usage: `/chatbot on` | `/chatbot off`")
+        await message.reply_text("Usage: `/chatbot on` | `/chatbot off`", reply_markup=CHATBOT_KB)
+
+
+@yashika.on_callback_query(filters.regex(r"^(enable|disable)_chatbot$"))
+async def chatbot_cb(_, q: CallbackQuery):
+    chat_id = q.message.chat.id
+    if status_db is not None:
+        st = "enabled" if q.data.startswith("enable") else "disabled"
+        await status_db.update_one(
+            {"chat_id": chat_id}, {"$set": {"status": st}}, upsert=True
+        )
+    if q.data.startswith("enable"):
+        await q.answer("Chatbot ON ✅", show_alert=True)
+        await q.message.edit_text("**Chatbot enabled** ✅")
+    else:
+        await q.answer("Chatbot OFF", show_alert=True)
+        await q.message.edit_text("**Chatbot disabled** ❌")
 
 
 @yashika.on_message(filters.command(["lang", "language"]))
 async def set_lang_cmd(client: Client, message: Message):
     if len(message.command) < 2:
-        cur = await get_chat_language(message.chat.id)
-        return await message.reply_text(f"Current language: `{cur}`\nUsage: `/lang hi` or `/lang en`")
+        cur = await get_chat_language(message.chat.id) or "en"
+        return await message.reply_text(
+            f"Current language: `{cur}`\nUsage: `/lang hi` or `/lang en`"
+        )
     code = message.command[1].lower()
+    # allow full name from languages dict
+    code = languages.get(code, code)
     if lang_db is not None:
         await lang_db.update_one(
-            {"chat_id": message.chat.id}, {"$set": {"language": code}}, upsert=True
+            {"chat_id": message.chat.id},
+            {"$set": {"language": code}},
+            upsert=True,
         )
     await message.reply_text(f"Language set to `{code}`")
 
@@ -177,8 +241,7 @@ async def set_lang_cmd(client: Client, message: Message):
     filters.incoming
     & ~filters.bot
     & ~filters.via_bot
-    & ~filters.service
-    & ~filters.command(["start", "help", "ping", "chatbot", "lang", "status", "id"]),
+    & ~filters.service,
     group=50,
 )
 async def chatbot_response(client: Client, message: Message):
@@ -186,14 +249,19 @@ async def chatbot_response(client: Client, message: Message):
     try:
         if not message.from_user:
             return
+
         chat_id = message.chat.id
         user_id = message.from_user.id
-        current_time = datetime.now()
         text = (message.text or message.caption or "").strip()
 
+        # status check
+        if not await is_enabled(chat_id):
+            return
+
+        # skip pure commands but track served
         if text and text[0] in "!/?.@#":
             try:
-                if message.chat.type.name in ("GROUP", "SUPERGROUP"):
+                if message.chat.type in (ChatType.GROUP, ChatType.SUPERGROUP):
                     await add_served_chat(chat_id)
                 else:
                     await add_served_user(user_id)
@@ -204,45 +272,45 @@ async def chatbot_response(client: Client, message: Message):
         if not text:
             return
 
-        if not await is_chatbot_enabled(chat_id):
-            return
-
-        # only reply on private OR reply-to-bot OR mention in groups (soft)
-        is_private = message.chat.type.name == "PRIVATE"
+        # reply when: private OR reply-to-bot OR no reply (optional soft)
+        is_private = message.chat.type == ChatType.PRIVATE
         is_reply_to_me = (
             message.reply_to_message
             and message.reply_to_message.from_user
-            and message.reply_to_message.from_user.id == yashika.id
+            and message.reply_to_message.from_user.id == client.me.id
         )
-        is_mention = bool(message.entities) and any(
-            getattr(e, "type", None) and "mention" in str(e.type).lower() for e in (message.entities or [])
-        )
-        if not (is_private or is_reply_to_me or is_mention):
-            # still learn from replies between users
-            if message.reply_to_message and message.reply_to_message.from_user:
-                try:
-                    await save_reply(message.reply_to_message, message)
-                except Exception:
-                    pass
-            return
+        no_reply = not message.reply_to_message
 
-        blocklist = {uid: t for uid, t in blocklist.items() if t > current_time}
+        # learn from any reply chain
+        if message.reply_to_message and message.reply_to_message.from_user:
+            try:
+                await save_reply(message.reply_to_message, message)
+            except Exception:
+                pass
+
+        if not (is_private or is_reply_to_me or (is_private is False and is_reply_to_me)):
+            # groups: only reply when mentioned/replied to bot
+            if not is_reply_to_me and not is_private:
+                return
+
+        # rate limit
+        now = datetime.now()
+        blocklist = {u: t for u, t in blocklist.items() if t > now}
         if user_id in blocklist:
             return
-
         if user_id not in message_counts:
-            message_counts[user_id] = {"count": 1, "last_time": current_time}
+            message_counts[user_id] = {"count": 1, "last": now}
         else:
-            diff = (current_time - message_counts[user_id]["last_time"]).total_seconds()
+            diff = (now - message_counts[user_id]["last"]).total_seconds()
             if diff <= 3:
                 message_counts[user_id]["count"] += 1
             else:
-                message_counts[user_id] = {"count": 1, "last_time": current_time}
-            if message_counts[user_id]["count"] >= 5:
-                blocklist[user_id] = current_time + timedelta(minutes=1)
+                message_counts[user_id] = {"count": 1, "last": now}
+            if message_counts[user_id]["count"] >= 6:
+                blocklist[user_id] = now + timedelta(minutes=1)
                 message_counts.pop(user_id, None)
-                return await message.reply_text("Too fast — wait 1 min.")
-            message_counts[user_id]["last_time"] = current_time
+                return
+            message_counts[user_id]["last"] = now
 
         try:
             if is_private:
@@ -252,10 +320,12 @@ async def chatbot_response(client: Client, message: Message):
         except Exception:
             pass
 
-        reply = await get_reply(text)
-        if reply and reply.get("text"):
-            body = reply["text"]
-            check = reply.get("check", "none")
+        reply_data = await get_reply(text)
+        if reply_data and reply_data.get("text"):
+            body = reply_data["text"]
+            check = reply_data.get("check", "none")
+            chat_lang = await get_chat_language(chat_id)
+
             try:
                 if check == "sticker":
                     await message.reply_sticker(body)
@@ -270,29 +340,25 @@ async def chatbot_response(client: Client, message: Message):
                 elif check == "voice":
                     await message.reply_voice(body)
                 else:
-                    chat_lang = await get_chat_language(chat_id)
                     out = body
-                    if chat_lang and chat_lang not in ("nolang", "en") and body:
+                    if chat_lang and chat_lang not in ("nolang", "en", None):
                         try:
-                            out = GoogleTranslator(source="auto", target=chat_lang).translate(body) or body
+                            out = (
+                                GoogleTranslator(source="auto", target=chat_lang).translate(body)
+                                or body
+                            )
                         except Exception:
                             out = body
                     await message.reply_text(out)
             except Exception as e:
                 LOGGER.error(f"reply send: {e}")
-                await message.reply_text(random.choice(FALLBACK_REPLIES))
+                await message.reply_text(random.choice(FALLBACK))
         else:
-            await message.reply_text(random.choice(FALLBACK_REPLIES))
-
-        if message.reply_to_message and message.reply_to_message.from_user:
-            try:
-                await save_reply(message.reply_to_message, message)
-            except Exception:
-                pass
+            await message.reply_text(random.choice(FALLBACK))
 
     except MessageEmpty:
         try:
-            await message.reply_text("🙄")
+            await message.reply_text("🙄🙄")
         except Exception:
             pass
     except Exception as e:
