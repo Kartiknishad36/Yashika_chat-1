@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "Installing Yashika dependencies..."
+pip install -U -r requirements.txt
+echo "Done. Set env vars then: python -m yashika"
