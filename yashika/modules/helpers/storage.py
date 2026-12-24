@@ -1,17 +1,17 @@
-import random
+"""Chat learning storage — uses YOUR MONGO_URL only."""
 from motor.motor_asyncio import AsyncIOMotorClient as MongoCli
 
-CHAT_STORAGE = [
-    "mongodb+srv://BADMUNDA:BADMYDAD@badhacker.i5nw9na.mongodb.net/",
-    "mongodb+srv://SUKH:BAD@badmunda.flyudhy.mongodb.net/",
-    "mongodb+srv://Badmunda_13:badmunda50@cluster0.9oyzqux.mongodb.net/",
-]
+import config
 
-try:
-    BADMUNDA = MongoCli(random.choice(CHAT_STORAGE))
-    chatdb = BADMUNDA.Anonymous
-    chatai = chatdb.Word.WordDb
-    storeai = BADMUNDA.Anonymous.Word.NewWordDb
-except Exception:
-    chatai = None
-    storeai = None
+chatai = None
+storeai = None
+
+if config.MONGO_URL:
+    try:
+        _client = MongoCli(config.MONGO_URL)
+        _db = _client[config.DB_NAME or "yashikaDB"]
+        chatai = _db.Word.WordDb
+        storeai = _db.Word.NewWordDb
+    except Exception:
+        chatai = None
+        storeai = None

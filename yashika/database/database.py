@@ -1,6 +1,5 @@
-"""Filters / notes / play-mode style DB helpers (Shizu parity, null-safe)."""
+"""Filters / notes / language DB helpers — Yashika."""
 from typing import Dict, List, Union
-
 from yashika import db as mongodb
 
 if mongodb is not None:
@@ -54,8 +53,7 @@ async def get_filters_names(chat_id: int) -> List[str]:
 
 async def get_filter(chat_id: int, name: str) -> Union[bool, dict]:
     name = name.lower().strip()
-    _filters = await _get_filters(chat_id)
-    return _filters.get(name, False)
+    return (await _get_filters(chat_id)).get(name, False)
 
 
 async def save_filter(chat_id: int, name: str, _filter: dict):

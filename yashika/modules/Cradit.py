@@ -6,9 +6,9 @@ from yashika import yashika
 async def credit_cmd(_, m: Message):
     text = (
         "**🌸 Yashika Chat Bot**\n\n"
-        "Full feature AI chatbot (Shizu-style modules).\n"
-        "Pyrogram · MongoDB · Railway ready\n\n"
-        "📢 [Murda_1](https://t.me/Murda_1)\n"
+        "Own AI chatbot — Pyrogram + MongoDB.\n"
+        "Made for **Yashika**.\n\n"
+        "📢 [Updates](https://t.me/Murda_1)\n"
         "📦 [Repo](https://github.com/Kartiknishad36/Yashika_chat-1)"
     )
     await m.reply_text(

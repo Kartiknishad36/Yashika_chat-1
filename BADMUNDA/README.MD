@@ -1,7 +1,5 @@
-# Credits
+# Removed
 
-Original Shizu-style chatbot architecture.
-Rebranded as **Yashika** for this fork.
-
-Channel: https://t.me/Murda_1
-Repo: https://github.com/Kartiknishad36/Yashika_chat-1
+This folder is kept empty for path compatibility.
+All credits and third-party branding removed.
+**Yashika** is an independent project.

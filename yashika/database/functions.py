@@ -1,4 +1,4 @@
-"""AFK / cleanmode / chat helpers (Shizu functions.py parity)."""
+"""AFK / cleanmode / chat helpers — Yashika."""
 from yashika import db
 
 afkdb = db.afk if db is not None else None
@@ -35,8 +35,7 @@ async def get_afk_users():
 async def is_cleanmode_on(chat_id: int) -> bool:
     if cleanmode is None:
         return False
-    mode = await cleanmode.find_one({"chat_id": chat_id})
-    return bool(mode)
+    return bool(await cleanmode.find_one({"chat_id": chat_id}))
 
 
 async def cleanmode_on(chat_id: int):

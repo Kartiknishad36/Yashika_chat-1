@@ -1,8 +1,8 @@
-"""Help / about text strings (Shizu read.py style)."""
+"""Help / about text — Yashika."""
 
 START_MSG = """**🌸 Hey {mention}**
 
-I'm **Yashika** — advanced AI chatbot.
+I'm **Yashika** — your AI chatbot.
 
 ✦ Auto chat in groups & DM
 ✦ AI tools · Admin · Fun

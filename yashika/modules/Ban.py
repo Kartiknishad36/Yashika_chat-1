@@ -1,4 +1,4 @@
-"""Ban / kick / mute tools (Shizu Ban module parity)."""
+"""Ban / kick / mute tools — Yashika admin."""
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatType
 from pyrogram.types import ChatPermissions, Message, ChatPrivileges

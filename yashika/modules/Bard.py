@@ -4,7 +4,7 @@ from pyrogram.types import Message
 from yashika import yashika
 
 try:
-    from BadAPI import api
+    from yashika_api import api
 except Exception:
     class _F:
         async def bard(self, t): return f"📝 {t[:300]}"

@@ -1,46 +1,52 @@
 # 🌸 Yashika Chat Bot
 
-**Same folders, same files, same features as ShizuChat** — branded as **Yashika**.
+**Own Telegram AI chatbot** — built for Yashika.
 
-## Full tree (mirrors ShizuChat)
+Pyrogram · MongoDB · Railway / Docker ready.
 
+## Features
+- Auto chatbot (DM + groups)
+- AI commands (`/chatgpt` `/gemini` `/bard`)
+- Admin tools (ban / mute / warn / tagall / zombies)
+- Fun (couple, emoji, afk, games)
+- Clone bot support
+- Force-sub channel
+
+## Structure
 ```
 yashika/
-  __init__.py / __main__.py
-  modules/     Afk Ban Bard Bgremove Block Callback Chatgpt Clone
-               Commands Couples Cradit Editmsg Emoji Eval Gemini Genlink
-               Group Id_chatbot Mustjoin Restart Start Telegraph chatbot ...
-  modules/helpers/
-  database/    (all Shizu DB helpers)
-  plugin/      (clone bot plugins + Chatbot)
-  user/        (id-chatbot)
+  modules/     Start Ban chatbot Clone Group AI Fun …
+  database/
+  helpers/
+  plugin/      # clone bots
+  user/        # string-session userbot
   userbot/
 config/
-BadAPI/
+yashika_api/   # local AI stub (swap your own API)
 ```
 
-## Deploy (Railway / Docker)
-
-Dockerfile **auto-builds** the full tree from ShizuChat source and renames to Yashika on every deploy.
-
-### Env vars
+## Env (Railway / .env)
 | Key | Required |
 |-----|----------|
-| API_ID | ✅ |
-| API_HASH | ✅ |
-| BOT_TOKEN | ✅ |
-| OWNER_ID | ✅ |
-| MONGO_URL | ✅ |
-| UPDATE_CHNL | optional (`Murda_1`) |
-| STRING_SESSION | optional (id-chatbot) |
+| `API_ID` | ✅ |
+| `API_HASH` | ✅ |
+| `BOT_TOKEN` | ✅ |
+| `OWNER_ID` | ✅ |
+| `MONGO_URL` | ✅ |
+| `DB_NAME` | optional (`yashikaDB`) |
+| `UPDATE_CHNL` | optional (`Murda_1`) |
+| `OWNER_USERNAME` | optional |
+| `STRING_SESSION` | optional |
+| `SUDOERS` | optional |
 
-### Local full tree
+## Run
 ```bash
-bash install_from_shizu.sh
 pip install -r requirements.txt
 python -m yashika
 ```
 
-Force-sub channel: https://t.me/Murda_1
+## Deploy
+Railway / Docker / Procfile included.
 
-Repo: https://github.com/Kartiknishad36/Yashika_chat-1
+**Channel:** https://t.me/Murda_1  
+**Repo:** https://github.com/Kartiknishad36/Yashika_chat-1

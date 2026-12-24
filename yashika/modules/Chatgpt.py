@@ -4,12 +4,10 @@ from pyrogram.types import Message
 from yashika import yashika
 
 try:
-    from BadAPI import api
+    from yashika_api import api
 except Exception:
     class _F:
         async def chatgpt(self, t): return f"🤖 {t[:300]}"
-        async def gemini(self, t): return f"✨ {t[:300]}"
-        async def bard(self, t): return f"📝 {t[:300]}"
     api = _F()
 
 @yashika.on_message(filters.command(["chatgpt", "ai", "ask"], prefixes=["+", ".", "/", "?", "$", "#", "!"]))

@@ -4,18 +4,16 @@ from pyrogram.types import Message
 from yashika import yashika
 
 try:
-    from BadAPI import api
+    from yashika_api import api
 except Exception:
     class _F:
-        async def chatgpt(self, t): return f"🤖 {t[:300]}"
         async def gemini(self, t): return f"✨ {t[:300]}"
-        async def bard(self, t): return f"📝 {t[:300]}"
     api = _F()
 
 @yashika.on_message(filters.command(["gemini", "gpt"], prefixes=["+", ".", "/", "?", "$", "#", "!"]))
 async def gemini_hnda(client, message: Message):
     if len(message.command) < 2 and not message.reply_to_message:
-        await message.reply_text("Example:\n\n`/gemini where is tajmahal?`")
+        await message.reply_text("Example:\n\n`/gemini explain gravity`")
         return
     if message.reply_to_message and message.reply_to_message.text:
         user_text = message.reply_to_message.text
