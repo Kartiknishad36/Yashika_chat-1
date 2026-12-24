@@ -1,0 +1,14 @@
+{
+  "name": "Yashika Chat Bot",
+  "description": "Advanced Telegram AI Chatbot",
+  "repository": "https://github.com/Kartiknishad36/Yashika_chat-1",
+  "keywords": ["telegram", "chatbot", "pyrogram"],
+  "env": {
+    "API_ID": {"description": "Telegram API ID", "required": true},
+    "API_HASH": {"description": "Telegram API HASH", "required": true},
+    "BOT_TOKEN": {"description": "Bot token from BotFather", "required": true},
+    "OWNER_ID": {"description": "Owner Telegram ID", "required": true},
+    "MONGO_URL": {"description": "MongoDB URL", "required": true},
+    "UPDATE_CHNL": {"description": "Force-sub channel", "value": "Murda_1", "required": false}
+  }
+}
